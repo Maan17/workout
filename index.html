@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12-Week Strength Roadmap</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c232d;--line:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#3fb950;--green2:#238636;--blue:#58a6ff;--purple:#bc8cff;--orange:#d29922}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+header{border-bottom:1px solid var(--line);padding:22px max(20px,calc((100% - 1180px)/2));background:#010409}
+.top{display:flex;align-items:center;gap:12px}.logo{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#21262d;border:1px solid var(--line);font-size:18px}
+h1{font-size:21px;margin:0}header p{margin:4px 0 0;color:var(--muted)}
+main{max-width:1180px;margin:24px auto;padding:0 20px 60px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:9px}
+.stat{padding:15px}.stat strong{font-size:25px;display:block}.stat span{color:var(--muted);font-size:12px}
+.card{padding:18px;margin-top:16px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
+.muted{color:var(--muted)}.small{font-size:12px}.bar{height:9px;background:#21262d;border-radius:20px;overflow:hidden;margin-top:10px}.bar>i{display:block;height:100%;background:var(--green);width:0;transition:width .2s}
+.heatmap{display:grid;grid-template-columns:repeat(28,minmax(10px,1fr));gap:4px;margin-top:14px}
+.cell{aspect-ratio:1;border:1px solid #30363d;border-radius:3px;background:#21262d;cursor:pointer;position:relative}.cell:hover{outline:1px solid var(--blue)}.cell.done{background:#0e4429;border-color:#196c2e}.cell.rest{background:#30363d}.cell.today{outline:2px solid var(--blue)}
+.legend{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:11px}.swatch{width:11px;height:11px;border-radius:2px;background:#21262d}.swatch.done{background:#0e4429}.swatch.rest{background:#30363d}
+.weeks{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin-top:14px}.week{border:1px solid var(--line);border-radius:6px;padding:7px 3px;text-align:center;color:var(--muted);font-size:11px}.week.active{border-color:var(--green);color:var(--text);background:#0e442922}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-top:16px}.day-list{display:grid;gap:7px}.day-btn{width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:7px;cursor:pointer}.day-btn.active{border-color:var(--blue);background:#1f2a38}.day-btn small{display:block;color:var(--muted);margin-top:2px}
+.exercise{display:grid;grid-template-columns:1fr auto;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.exercise b{display:block}.exercise small{color:var(--muted)}
+button,.btn{border:1px solid var(--line);background:#21262d;color:var(--text);border-radius:6px;padding:7px 10px;cursor:pointer;font:inherit}.btn.primary{background:var(--green2);border-color:#2ea043}.btn:hover,button:hover{filter:brightness(1.15)}
+input,select{background:#0d1117;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;max-width:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.loggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.loggrid label{font-size:12px;color:var(--muted)}.loggrid input{width:100%;margin-top:4px}
+.pill{font-size:11px;padding:3px 7px;border-radius:20px;background:#21262d;color:var(--muted);border:1px solid var(--line)}
+.note{border-left:3px solid var(--blue);padding:9px 12px;background:#101820;color:#c9d1d9;border-radius:4px;margin-top:12px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin:24px 0}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.heatmap{grid-template-columns:repeat(14,minmax(10px,1fr))}.loggrid{grid-template-columns:1fr 1fr}.weeks{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:440px){main{padding:0 12px 40px}.card{padding:13px}.heatmap{gap:3px}.loggrid{grid-template-columns:1fr}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="top"><div class="logo">✦</div><div><h1>12-Week Strength Roadmap</h1><p>Home dumbbells · 4 strength days · yoga · cardio · recovery</p></div></div></header>
+<main>
+
+<section class="card" id="authCard" style="margin-top:16px">
+ <div class="section-head"><div><h2>Account & cloud sync</h2><p class="muted small" id="authMessage">Sign in to sync your workout history across devices.</p></div><span class="pill" id="authState">NOT SIGNED IN</span></div>
+ <div id="authForm" style="margin-top:12px">
+  <div class="loggrid">
+   <label>Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+   <label>Password<input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+  </div>
+  <div class="row" style="margin-top:12px">
+   <button class="btn primary" id="signInBtn">Sign in</button>
+   <button id="signUpBtn">Create account</button>
+   <button id="resetBtn">Forgot password?</button>
+  </div>
+ </div>
+ <div id="signedInPanel" style="display:none;margin-top:12px">
+  <div class="row"><span class="muted small" id="signedInEmail"></span><button id="signOutBtn">Sign out</button></div>
+ </div>
+ <div class="note small">Cloud login requires your own free Supabase project. Follow the setup guide included with these files, then add your project's public URL and anon key in the configuration section of index.html. Never put a service-role key in this website.</div>
+</section>
+
+<div class="grid">
+ <div class="stat"><strong id="doneCount">0</strong><span>Workout days completed</span></div>
+ <div class="stat"><strong id="percent">0%</strong><span>Overall completion</span></div>
+ <div class="stat"><strong id="streak">0</strong><span>Current streak</span></div>
+ <div class="stat"><strong>12</strong><span>Weeks in your roadmap</span></div>
+</div>
+<section class="card">
+ <div class="section-head"><div><h2>Contribution graph</h2><div class="muted small">Tap a square to mark that day complete. Rest days are shown in grey.</div></div><div class="legend"><span class="swatch"></span> Planned <span class="swatch done"></span> Done <span class="swatch rest"></span> Rest</div></div>
+ <div id="heatmap" class="heatmap"></div>
+ <div class="bar"><i id="progressBar"></i></div>
+ <div id="weeks" class="weeks"></div>
+</section>
+<div class="layout">
+ <section class="card" style="margin-top:0">
+  <h2>Weekly schedule</h2><p class="muted small">Choose a day to see the complete session.</p>
+  <div class="day-list" id="dayList"></div>
+  <div class="note small">Sunday is intentionally a rest day. Recovery is part of the programme, not a missed workout.</div>
+ </section>
+ <section class="card" style="margin-top:0" id="session">
+  <div class="section-head"><div><span class="pill" id="sessionTag">STRENGTH</span><h2 id="sessionTitle" style="margin:8px 0 0">Monday · Lower body + glutes</h2></div><button class="btn primary" id="completeBtn">Mark day complete</button></div>
+  <p class="muted small" id="sessionDuration">40–45 minutes</p>
+  <h3>Warm-up · 5 minutes</h3><div id="warmup" class="muted"></div>
+  <h3 style="margin-top:18px">Main session</h3><div id="exerciseList"></div>
+  <h3 style="margin-top:18px">Cool-down · 5 minutes</h3><div id="cooldown" class="muted"></div>
+  <div class="note small" id="sessionNote"></div>
+ </section>
+</div>
+<section class="card">
+ <h2>Strength log</h2><p class="muted small">Record the weights you use. Your entries are saved automatically on this device.</p>
+ <div class="loggrid">
+  <label>Goblet squat (kg)<input id="logSquat" type="number" min="0" step="0.5" placeholder="e.g. 5"></label>
+  <label>Romanian deadlift (kg)<input id="logRdl" type="number" min="0" step="0.5" placeholder="e.g. 5"></label>
+  <label>Dumbbell row (kg each)<input id="logRow" type="number" min="0" step="0.5" placeholder="e.g. 3"></label>
+  <label>Shoulder press (kg each)<input id="logPress" type="number" min="0" step="0.5" placeholder="e.g. 2"></label>
+  <label>Push-ups (reps)<input id="logPush" type="number" min="0" step="1" placeholder="e.g. 5"></label>
+  <label>Plank (seconds)<input id="logPlank" type="number" min="0" step="1" placeholder="e.g. 25"></label>
+ </div>
+ <div class="row" style="margin-top:12px"><button id="saveLog" class="btn primary">Save strength log</button><span id="saveStatus" class="muted small" aria-live="polite"></span></div>
+</section>
+<section class="card">
+ <h2>12-week progression</h2>
+ <div class="weeks" style="grid-template-columns:repeat(4,1fr)">
+  <div class="week"><b>Weeks 1–2</b><br>Learn form<br><span class="muted">2 sets · light</span></div>
+  <div class="week"><b>Weeks 3–4</b><br>Build routine<br><span class="muted">Prescribed sets</span></div>
+  <div class="week"><b>Weeks 5–8</b><br>Build strength<br><span class="muted">Add reps / load</span></div>
+  <div class="week"><b>Weeks 9–11</b><br>Progress<br><span class="muted">Small load increases</span></div>
+  <div class="week"><b>Week 12</b><br>Deload<br><span class="muted">Reduce sets 30–40%</span></div>
+ </div>
+ <div class="note small">Increase weight only when you can complete all prescribed reps with controlled form and about 2–3 good reps still in reserve. If form breaks, stay at the same weight.</div>
+</section>
+<footer>Data is stored in this browser using local storage. It stays after closing the tab, but is not synced to other devices or browsers.</footer>
+</main>
+<script>
+/*
+  SUPABASE SETUP:
+  1. Create a project at https://supabase.com
+  2. Paste Project URL and anon/public key below.
+  3. Run the SQL in supabase-setup.sql in Supabase SQL Editor.
+  Never use the service_role key in browser code.
+*/
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
+const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY_HERE";
+const supabaseConfigured = SUPABASE_URL.startsWith("https://") &&
+  !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
+const supabaseClient = supabaseConfigured
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+const sessions=[
+{day:"Monday",short:"Lower body + glutes",type:"STRENGTH",duration:"40–45 minutes",warm:"March in place · hip circles · bodyweight squats · leg swings · glute bridges.",cool:"Quad stretch · hamstring stretch · figure-four glute stretch · calf stretch.",note:"Move slowly. In Romanian deadlifts, push hips back and keep the weights close to your legs.",items:[["Goblet squat","3 × 10–12","Quads, glutes","https://www.youtube.com/results?search_query=goblet+squat+dumbbell+proper+form"],["Dumbbell Romanian deadlift","3 × 10–12","Hamstrings, glutes","https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift+proper+form"],["Reverse lunge","2 × 10 each leg","Legs, balance","https://www.youtube.com/results?search_query=dumbbell+reverse+lunge+proper+form"],["Dumbbell glute bridge","3 × 12–15","Glutes","https://www.youtube.com/results?search_query=dumbbell+glute+bridge+proper+form"],["Standing calf raise","2 × 15","Calves","https://www.youtube.com/results?search_query=standing+calf+raise+proper+form"],["Dead bug","2 × 10 each side","Core","https://www.youtube.com/results?search_query=dead+bug+exercise+proper+form"]]},
+{day:"Tuesday",short:"Upper body + arms",type:"STRENGTH",duration:"40–45 minutes",warm:"Arm circles · shoulder rolls · wall slides · light rows · wrist circles.",cool:"Chest doorway stretch · triceps stretch · upper-back stretch · gentle neck mobility.",note:"Keep your ribs down during presses. Use a comfortable range and avoid swinging the weights.",items:[["Dumbbell floor chest press","3 × 10–12","Chest, triceps","https://www.youtube.com/results?search_query=dumbbell+floor+press+proper+form"],["Bent-over dumbbell row","3 × 10–12","Back, biceps","https://www.youtube.com/results?search_query=bent+over+dumbbell+row+proper+form"],["Dumbbell shoulder press","2 × 10","Shoulders","https://www.youtube.com/results?search_query=seated+dumbbell+shoulder+press+proper+form"],["Bicep curl","2 × 12","Biceps","https://www.youtube.com/results?search_query=dumbbell+bicep+curl+proper+form"],["Overhead triceps extension","2 × 12","Triceps","https://www.youtube.com/results?search_query=dumbbell+overhead+tricep+extension+proper+form"],["Lateral raise","2 × 12–15","Shoulders","https://www.youtube.com/results?search_query=dumbbell+lateral+raise+proper+form"]]},
+{day:"Wednesday",short:"Yoga + mobility",type:"YOGA",duration:"35–40 minutes",warm:"Start with 2 minutes of comfortable breathing and gentle neck and shoulder rolls.",cool:"Finish in Savasana for 3–5 minutes. Let your breathing settle.",note:"Keep every stretch comfortable; never force range of motion. This is a recovery session, not a flexibility test.",items:[["Cat–cow","2 minutes","Spinal mobility","https://www.youtube.com/results?search_query=cat+cow+yoga+pose+how+to"],["Child’s pose","2 minutes","Back, hips","https://www.youtube.com/results?search_query=childs+pose+yoga+how+to"],["Downward-facing dog","2 minutes","Shoulders, calves","https://www.youtube.com/results?search_query=downward+facing+dog+beginner+how+to"],["Low lunge","2 minutes each side","Hip flexors","https://www.youtube.com/results?search_query=low+lunge+yoga+pose+beginner"],["Warrior II","2 minutes each side","Legs, balance","https://www.youtube.com/results?search_query=warrior+2+yoga+pose+beginner"],["Triangle pose","2 minutes each side","Side body, hips","https://www.youtube.com/results?search_query=triangle+pose+yoga+beginner"],["Seated forward fold","3 minutes","Hamstrings","https://www.youtube.com/results?search_query=seated+forward+fold+yoga+beginner"],["Supine spinal twist","3 minutes","Spinal mobility","https://www.youtube.com/results?search_query=supine+spinal+twist+yoga+pose"]]},
+{day:"Thursday",short:"Lower body + core",type:"STRENGTH",duration:"40–45 minutes",warm:"March in place · hip hinges · bodyweight squats · alternating lunges · glute bridges.",cool:"Hip-flexor stretch · hamstring stretch · child's pose · relaxed breathing.",note:"Use a chair or wall for balance during split squats. Substitute supported reverse lunges if needed.",items:[["Dumbbell sumo squat","3 × 12","Glutes, inner thighs","https://www.youtube.com/results?search_query=dumbbell+sumo+squat+proper+form"],["Dumbbell Romanian deadlift","3 × 10","Hamstrings, glutes","https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift+proper+form"],["Supported split squat","2 × 8 each leg","Quads, glutes","https://www.youtube.com/results?search_query=beginner+supported+split+squat+proper+form"],["Single-leg glute bridge","2 × 10 each leg","Glutes","https://www.youtube.com/results?search_query=single+leg+glute+bridge+proper+form"],["Forearm plank","2 × 20–40 sec","Core","https://www.youtube.com/results?search_query=forearm+plank+proper+form+beginner"],["Bird dog","2 × 10 each side","Core, stability","https://www.youtube.com/results?search_query=bird+dog+exercise+proper+form"]]},
+{day:"Friday",short:"Back + shoulders + arms",type:"STRENGTH",duration:"40–45 minutes",warm:"Arm circles · wall slides · light rows · shoulder blade squeezes · wrist mobility.",cool:"Chest stretch · cross-body shoulder stretch · upper-back stretch · triceps stretch.",note:"For rows, keep your spine neutral and pull your elbow towards your hip. Avoid shrugging during lateral raises.",items:[["One-arm dumbbell row","3 × 10 each side","Back, biceps","https://www.youtube.com/results?search_query=one+arm+dumbbell+row+proper+form"],["Dumbbell floor chest press","2 × 12","Chest, triceps","https://www.youtube.com/results?search_query=dumbbell+floor+press+proper+form"],["Dumbbell reverse fly","2 × 12","Rear shoulders, back","https://www.youtube.com/results?search_query=dumbbell+reverse+fly+proper+form"],["Dumbbell lateral raise","2 × 12","Shoulders","https://www.youtube.com/results?search_query=dumbbell+lateral+raise+proper+form"],["Hammer curl","2 × 12","Biceps, forearms","https://www.youtube.com/results?search_query=dumbbell+hammer+curl+proper+form"],["Overhead triceps extension","2 × 12","Triceps","https://www.youtube.com/results?search_query=dumbbell+overhead+triceps+extension+proper+form"]]},
+{day:"Saturday",short:"Cardio + dance",type:"CARDIO",duration:"30–35 minutes",warm:"March in place · step-touch · arm swings · heel digs, 5 minutes total.",cool:"Walk slowly for 2 minutes, then stretch hamstrings, quads, chest and shoulders.",note:"Choose low-impact options. You should be able to speak in short sentences. Skip dance or shorten it if your legs are still sore.",items:[["March in place","2 minutes","Warm-up","https://www.youtube.com/results?search_query=marching+in+place+low+impact+warm+up"],["Step-touch","1 minute","Warm-up","https://www.youtube.com/results?search_query=step+touch+low+impact+cardio"],["Heel digs","1 minute","Warm-up","https://www.youtube.com/results?search_query=heel+digs+low+impact+cardio"],["MadFit low-impact cardio / dance","20 minutes","Cardiovascular fitness","https://www.youtube.com/results?search_query=MadFit+20+minute+low+impact+cardio+dance+workout"],["Easy walk in place","2 minutes","Cool-down","https://www.youtube.com/results?search_query=walking+in+place+cool+down"],["Gentle stretches","5 minutes","Recovery","https://www.youtube.com/results?search_query=5+minute+full+body+cool+down+stretch"]]},
+{day:"Sunday",short:"Rest + recovery",type:"REST",duration:"No scheduled workout",warm:"No warm-up needed.",cool:"No cool-down needed. Optional gentle stretching only if it feels good.",note:"Rest is part of the plan. If you feel tired, take a full rest day. No need to make up missed sessions.",items:[["Optional easy walk","15–20 minutes","Gentle movement","https://www.youtube.com/results?search_query=gentle+walking+recovery"],["Optional relaxed stretching","5 minutes","Comfort","https://www.youtube.com/results?search_query=5+minute+gentle+full+body+stretch"]]}
+];
+const KEY="strengthRoadmapGuestV1";
+let state=JSON.parse(localStorage.getItem(KEY)||'{"done":{},"logs":{}}');
+let selected=0;
+let currentUser=null;
+let cloudReady=false;
+let saveTimer=null;
+const $=id=>document.getElementById(id);
+function dayKey(i){return "day"+i}
+function isRest(i){return i%7===6}
+function setAuthMessage(message){$("authMessage").textContent=message}
+function updateAuthUI(){
+ $("authState").textContent=currentUser?"SIGNED IN":"NOT SIGNED IN";
+ $("authForm").style.display=currentUser?"none":"block";
+ $("signedInPanel").style.display=currentUser?"block":"none";
+ $("signedInEmail").textContent=currentUser?currentUser.email:"";
+ if(currentUser){setAuthMessage("Cloud sync is active. Your progress is linked to "+currentUser.email+".")}
+ else if(!supabaseConfigured){setAuthMessage("Cloud login is not configured yet. Follow SUPABASE-SETUP.md to enable email login and cloud sync.")}
+ else{setAuthMessage("Sign in or create an account to sync your workout history across devices.")}
+}
+async function saveCloud(){
+ if(!currentUser||!supabaseClient)return;
+ const payload={user_id:currentUser.id,progress:state,updated_at:new Date().toISOString()};
+ const {error}=await supabaseClient.from("workout_progress").upsert(payload,{onConflict:"user_id"});
+ if(error){setAuthMessage("Cloud save failed: "+error.message+" Your local copy is still saved in this browser.");}
+ else{cloudReady=true;setAuthMessage("Cloud sync is up to date for "+currentUser.email+".");}
+}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(state));
+ renderStats();renderHeatmap();renderDays();
+ if(currentUser){clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,350);}
+}
+async function loadCloudProgress(){
+ if(!currentUser||!supabaseClient)return;
+ setAuthMessage("Loading your saved workout history…");
+ const {data,error}=await supabaseClient.from("workout_progress").select("progress").eq("user_id",currentUser.id).maybeSingle();
+ if(error){setAuthMessage("Could not load cloud progress: "+error.message);return;}
+ if(data&&data.progress){state=data.progress;localStorage.setItem(KEY,JSON.stringify(state));}
+ else{ // First login: seed this account with any progress on this browser.
+   await saveCloud();
+ }
+ cloudReady=true;renderAll();setAuthMessage("Cloud sync is ready. Your progress is saved to your account.");
+}
+async function signIn(){
+ if(!supabaseClient){setAuthMessage("First configure your Supabase URL and anon key in index.html. See SUPABASE-SETUP.md.");return;}
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||!password){setAuthMessage("Enter your email and password.");return;}
+ $("signInBtn").disabled=true;
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ $("signInBtn").disabled=false;
+ if(error){setAuthMessage(error.message);return;}
+ currentUser=data.user;updateAuthUI();await loadCloudProgress();
+}
+async function signUp(){
+ if(!supabaseClient){setAuthMessage("First configure your Supabase URL and anon key in index.html. See SUPABASE-SETUP.md.");return;}
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||!password){setAuthMessage("Enter your email and choose a password.");return;}
+ if(password.length<8){setAuthMessage("Use a password with at least 8 characters.");return;}
+ $("signUpBtn").disabled=true;
+ const {data,error}=await supabaseClient.auth.signUp({email,password});
+ $("signUpBtn").disabled=false;
+ if(error){setAuthMessage(error.message);return;}
+ if(data.session){currentUser=data.user;updateAuthUI();await loadCloudProgress();}
+ else{setAuthMessage("Account created. Check your email for the verification link, then return here and sign in.");}
+}
+async function resetPassword(){
+ if(!supabaseClient){setAuthMessage("Configure Supabase first. See SUPABASE-SETUP.md.");return;}
+ const email=$("authEmail").value.trim();
+ if(!email){setAuthMessage("Enter your email address first.");return;}
+ const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
+ setAuthMessage(error?error.message:"If an account exists for that address, a password-reset email has been sent.");
+}
+async function signOut(){
+ if(supabaseClient)await supabaseClient.auth.signOut();
+ currentUser=null;cloudReady=false;state=JSON.parse(localStorage.getItem(KEY)||'{"done":{},"logs":{}}');
+ updateAuthUI();renderAll();
+}
+function renderStats(){
+ const count=Object.values(state.done||{}).filter(Boolean).length;
+ $("doneCount").textContent=count;$("percent").textContent=Math.round(count/84*100)+"%";$("progressBar").style.width=(count/84*100)+"%";
+ let streak=0;for(let i=83;i>=0;i--){if(state.done[dayKey(i)])streak++;else if(i<83)break;}
+ $("streak").textContent=streak;
+}
+function renderHeatmap(){
+ const root=$("heatmap");root.innerHTML="";
+ for(let i=0;i<84;i++){
+  const d=document.createElement("button");d.className="cell"+(state.done[dayKey(i)]?" done":"")+(isRest(i)?" rest":"");
+  d.title=`Week ${Math.floor(i/7)+1}, ${sessions[i%7].day}: ${state.done[dayKey(i)]?"completed":"not completed"}`;
+  d.setAttribute("aria-label",d.title);d.onclick=()=>{state.done[dayKey(i)]=!state.done[dayKey(i)];save();};
+  root.appendChild(d);
+ }
+ const w=$("weeks");w.innerHTML="";for(let i=1;i<=12;i++){const x=document.createElement("div");x.className="week";x.innerHTML=`<b>W${i}</b><br>${Object.keys(state.done||{}).filter(k=>state.done[k]&&Number(k.slice(3))>=((i-1)*7)&&Number(k.slice(3))<i*7).length}/7`;w.appendChild(x)}
+}
+function renderDays(){
+ const root=$("dayList");root.innerHTML="";
+ sessions.forEach((s,i)=>{const b=document.createElement("button");b.className="day-btn"+(i===selected?" active":"");b.innerHTML=`<b>${s.day}</b> ${state.done[dayKey(i)]?"✓":""}<small>${s.short} · ${s.duration}</small>`;b.onclick=()=>{selected=i;renderDays();renderSession();};root.appendChild(b)});
+}
+function renderSession(){
+ const s=sessions[selected];$("sessionTag").textContent=s.type;$("sessionTitle").textContent=s.day+" · "+s.short;$("sessionDuration").textContent=s.duration;
+ $("warmup").textContent=s.warm;$("cooldown").textContent=s.cool;$("sessionNote").textContent=s.note;
+ const root=$("exerciseList");root.innerHTML="";
+ s.items.forEach(([name,reps,focus,url])=>{const e=document.createElement("div");e.className="exercise";const left=document.createElement("div");left.innerHTML=`<b>${name}</b><small>${focus}</small>`;const right=document.createElement("div");right.style.textAlign="right";right.innerHTML=`<b>${reps}</b><a class="small" href="${url}" target="_blank" rel="noopener">Video demo ↗</a>`;e.append(left,right);root.appendChild(e)});
+ const done=!!state.done[dayKey(selected)];$("completeBtn").textContent=done?"Mark day incomplete":"Mark day complete";$("completeBtn").onclick=()=>{state.done[dayKey(selected)]=!done;save();renderSession();};
+}
+function renderAll(){renderStats();renderHeatmap();renderDays();renderSession();}
+function loadLogs(){["Squat","Rdl","Row","Press","Push","Plank"].forEach(k=>{$("log"+k).value=(state.logs||{})[k]??""})}
+$("saveLog").onclick=()=>{state.logs=state.logs||{};["Squat","Rdl","Row","Press","Push","Plank"].forEach(k=>state.logs[k]=$("log"+k).value);save();$("saveStatus").textContent=currentUser?"Saved to your account ✓":"Saved on this device ✓";};
+$("signInBtn").onclick=signIn;$("signUpBtn").onclick=signUp;$("resetBtn").onclick=resetPassword;$("signOutBtn").onclick=signOut;
+async function initAuth(){
+ updateAuthUI();
+ if(!supabaseClient){renderAll();loadLogs();return;}
+ const {data}=await supabaseClient.auth.getSession();
+ if(data.session){currentUser=data.session.user;updateAuthUI();await loadCloudProgress();}
+ supabaseClient.auth.onAuthStateChange(async(_event,session)=>{
+   const nextUser=session?.user||null;
+   if(nextUser&&(!currentUser||nextUser.id!==currentUser.id)){currentUser=nextUser;updateAuthUI();await loadCloudProgress();}
+   else if(!nextUser&&currentUser){currentUser=null;cloudReady=false;updateAuthUI();}
+ });
+ renderAll();loadLogs();
+}
+renderAll();loadLogs();initAuth();
+</script>
+</body></html>
